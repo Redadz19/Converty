@@ -16,7 +16,7 @@ from PySide6.QtWidgets import (
     QComboBox, QProgressBar, QLineEdit, QMessageBox, QFrame, QAbstractItemView, QTabWidget
 )
 
-APP_VERSION = "2.1.1"
+APP_VERSION = "2.2.0"
 GITHUB_REPO = "Redadz19/Converty"
 RELEASES_API = f"https://api.github.com/repos/{GITHUB_REPO}/releases/latest"
 
@@ -446,7 +446,7 @@ class MainWindow(QMainWindow):
             self.output_path.setText("بجانب ملف EPS الأصلي")
             self.page_label.setText("▤   حجم الصفحة")
             self.color_label.setText("◉   نمط الألوان")
-            self.output_label.setText("مجلد الإخراج")
+            self.output_label.setText("مكان الحفظ")
             self.browse_button.setText("استعراض…")
             self.clear_button.setText("مسح القائمة")
             self.tabs.setTabText(0, "التحويل")
@@ -470,7 +470,7 @@ class MainWindow(QMainWindow):
             self.output_path.setText("Same folder as each EPS file")
             self.page_label.setText("▤   Page Size")
             self.color_label.setText("◉   Color Mode")
-            self.output_label.setText("Output Folder")
+            self.output_label.setText("Save beside source")
             self.browse_button.setText("Browse…")
             self.clear_button.setText("▤  Clear List")
             self.tabs.setTabText(0, "Converter")
