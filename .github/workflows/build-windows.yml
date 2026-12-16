@@ -1,6 +1,8 @@
 name: Build EPS to PDF PRO
 
 on:
+  pull_request:
+    branches: [ main ]
   push:
     branches: [ main, master, feature/original-quality-beside-output ]
     tags: [ 'v*' ]
