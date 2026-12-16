@@ -80,14 +80,16 @@ class ConversionWorker(QThread):
 
     def run(self):
         total = len(self.jobs)
-        for index, (source, target) in enumerate(self.jobs):
-            self.file_status.emit(index, "Converting", "")
+        for index, (row, source, target) in enumerate(self.jobs):
+            self.file_status.emit(row, "Converting", "")
             command = [
                 self.gs, "-dSAFER", "-dBATCH", "-dNOPAUSE",
-                "-sDEVICE=pdfwrite", f"-r{self.dpi}",
+                "-sDEVICE=pdfwrite",
                 "-dEPSCrop", "-dEmbedAllFonts=true", "-dSubsetFonts=true",
                 "-dAutoRotatePages=/None", f"-sOutputFile={target}",
             ]
+            if self.dpi != "Original":
+                command.insert(command.index("-dEPSCrop"), f"-r{self.dpi}")
             if self.page_mode in ("A4", "A3"):
                 command += ["-dFIXEDMEDIA", "-dPDFFitPage", f"-sPAPERSIZE={self.page_mode.lower()}"]
             if self.color_mode in ("RGB", "CMYK"):
@@ -99,14 +101,14 @@ class ConversionWorker(QThread):
             try:
                 result = subprocess.run(command, capture_output=True, text=True, timeout=300)
                 if result.returncode == 0 and target.exists() and target.stat().st_size > 0:
-                    self.file_status.emit(index, "Completed", str(target))
+                    self.file_status.emit(row, "Completed", str(target))
                 else:
                     detail = (result.stderr or result.stdout or "Ghostscript returned an error").strip()
-                    self.file_status.emit(index, "Failed", detail[-350:])
+                    self.file_status.emit(row, "Failed", detail[-350:])
             except subprocess.TimeoutExpired:
-                self.file_status.emit(index, "Failed", "Timed out after 5 minutes")
+                self.file_status.emit(row, "Failed", "Timed out after 5 minutes")
             except Exception as exc:
-                self.file_status.emit(index, "Failed", str(exc))
+                self.file_status.emit(row, "Failed", str(exc))
             self.progress_changed.emit(round((index + 1) * 100 / total))
         self.completed.emit()
 
@@ -155,7 +157,7 @@ class MainWindow(QMainWindow):
         self.files = []
         self.worker = None
         self.ghostscript = locate_ghostscript()
-        self.output_dir = Path.home() / "Documents" / "EPS-PDF-Output"
+        self.output_dir = None
         self.language = "en"
         self._build_ui()
         self._apply_theme()
@@ -257,8 +259,8 @@ class MainWindow(QMainWindow):
         settings_layout.setSpacing(18)
 
         self.quality = QComboBox()
-        self.quality.addItems(["150 DPI", "300 DPI", "600 DPI"])
-        self.quality.setCurrentText("300 DPI")
+        self.quality.addItems(["Original (vector)", "150 DPI", "300 DPI", "600 DPI"])
+        self.quality.setCurrentIndex(0)
         self.page = QComboBox()
         self.page.addItems(["EPS original size", "A4", "A3"])
         self.color = QComboBox()
@@ -277,11 +279,12 @@ class MainWindow(QMainWindow):
         self.output_label.setObjectName("settingLabel")
         output_col.addWidget(self.output_label)
         output_row = QHBoxLayout()
-        self.output_path = QLineEdit(str(self.output_dir))
+        self.output_path = QLineEdit("Same folder as each EPS file")
         self.output_path.setReadOnly(True)
         self.browse_button = QPushButton("Browse…")
         self.browse_button.setObjectName("browseButton")
         self.browse_button.clicked.connect(self.choose_output)
+        self.browse_button.setEnabled(False)
         output_row.addWidget(self.output_path, 1)
         output_row.addWidget(self.browse_button)
         output_col.addLayout(output_row)
@@ -534,23 +537,22 @@ class MainWindow(QMainWindow):
                 "Ghostscript was not found. Install 64-bit Ghostscript and add gswin64c.exe to PATH, or set GHOSTSCRIPT_EXE."
             )
             return
-        self.output_dir.mkdir(parents=True, exist_ok=True)
         jobs = []
         for row_index, source in enumerate(self.files):
             if self.table.item(row_index, 2).text() != "Queued":
                 continue
-            target = self.output_dir / f"{source.stem}.pdf"
+            target = source.with_suffix(".pdf")
             suffix = 1
             while target.exists():
-                target = self.output_dir / f"{source.stem}_{suffix}.pdf"
+                target = source.with_name(f"{source.stem}_{suffix}.pdf")
                 suffix += 1
-            jobs.append((source, target))
+            jobs.append((row_index, source, target))
         if not jobs:
             return
         self.clear_button.setEnabled(False)
         self.progress.setValue(0)
         self.worker = ConversionWorker(
-            jobs, self.ghostscript, self.quality.currentText().split()[0],
+            jobs, self.ghostscript, "Original" if self.quality.currentIndex() == 0 else self.quality.currentText().split()[0],
             self.page.currentText(), self.color.currentText()
         )
         self.worker.file_status.connect(self.update_file_status)
@@ -636,7 +638,7 @@ class MainWindow(QMainWindow):
         self.status.setText(f"●  Finished — {completed} completed, {failed} failed")
         QMessageBox.information(
             self, "Conversion finished",
-            f"Completed: {completed}\nFailed: {failed}\n\nOutput folder:\n{self.output_dir}"
+            f"Completed: {completed}\nFailed: {failed}\n\nPDF files are saved beside their EPS source files."
         )
 
 
