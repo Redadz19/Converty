@@ -10,6 +10,13 @@ import main
 
 
 class ConversionWorkerTests(unittest.TestCase):
+    def test_main_window_starts_and_builds_header(self):
+        app = main.QApplication.instance() or main.QApplication([])
+        window = main.MainWindow()
+        self.addCleanup(window.close)
+        self.assertIsNotNone(window.brand_icon)
+        self.assertEqual(window.windowTitle(), f"EPS to PDF PRO {main.APP_VERSION}")
+
     def run_worker(self, dpi, page_mode="EPS original size", color_mode="Preserve"):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
