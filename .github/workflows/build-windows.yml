@@ -1,8 +1,10 @@
 name: Build EPS to PDF PRO
 
 on:
+  pull_request:
+    branches: [ main ]
   push:
-    branches: [ main, master ]
+    branches: [ main, master, feature/original-quality-beside-output ]
     tags: [ 'v*' ]
   workflow_dispatch:
 
@@ -24,6 +26,10 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
+      - name: Install Ghostscript for integration tests
+        run: choco install ghostscript -y --no-progress
+      - name: Run conversion worker regression tests
+        run: python -m unittest discover -s tests -v
       - name: Generate Windows application icon
         run: python scripts/create_icon.py
       - name: Build standalone executable
@@ -42,8 +48,8 @@ jobs:
         if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v2.1.1
-          name: EPS to PDF PRO v2.1.1
+          tag_name: v2.2.0
+          name: EPS to PDF PRO v2.2.0
           target_commitish: main
           files: dist/EPS_to_PDF_PRO.exe
           overwrite_files: true

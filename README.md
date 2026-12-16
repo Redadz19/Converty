@@ -1,12 +1,12 @@
-# EPS to PDF PRO 2.1.1
+# EPS to PDF PRO 2.2.0
 
 Modern Windows desktop utility for batch conversion of EPS / EPSF files to PDF using Ghostscript.
 
 ## Features
 - Drag and drop EPS files and folders
 - Batch conversion and recursive folder scanning
-- Selectable output folder
-- PDF rendering quality: 150 / 300 / 600 DPI
+- Save each PDF beside its EPS source by default
+- Original vector-preserving output by default; optional 150 / 300 / 600 DPI
 - Page sizing: preserve EPS bounding box, A4, A3
 - Color handling: preserve, RGB, CMYK, grayscale
 - Per-file status, progress and conversion summary
