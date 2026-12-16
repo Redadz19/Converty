@@ -26,6 +26,8 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
+      - name: Install Ghostscript for integration tests
+        run: choco install ghostscript -y --no-progress
       - name: Run conversion worker regression tests
         run: python -m unittest discover -s tests -v
       - name: Generate Windows application icon
