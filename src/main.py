@@ -99,7 +99,10 @@ class ConversionWorker(QThread):
                 command += ["-sColorConversionStrategy=Gray", "-dProcessColorModel=/DeviceGray"]
             command.append(str(source))
             try:
-                result = subprocess.run(command, capture_output=True, text=True, timeout=300)
+                result = subprocess.run(
+                    command, capture_output=True, text=True, timeout=300,
+                    creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+                )
                 if result.returncode == 0 and target.exists() and target.stat().st_size > 0:
                     self.file_status.emit(row, "Completed", str(target))
                 else:
