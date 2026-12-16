@@ -149,9 +149,9 @@ class MainWindow(QMainWindow):
         super().__init__()
         self.setWindowTitle(f"EPS to PDF PRO {APP_VERSION}")
         logo_root = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent.parent))
-        logo_path = logo_root / "assets" / "waraqa.svg"
-        if logo_path.exists():
-            self.setWindowIcon(QIcon(str(logo_path)))
+        self.logo_path = logo_root / "assets" / "waraqa.svg"
+        if self.logo_path.exists():
+            self.setWindowIcon(QIcon(str(self.logo_path)))
         self.setMinimumSize(900, 650)
         self.resize(1180, 820)
         self.files = []
@@ -183,8 +183,8 @@ class MainWindow(QMainWindow):
         self.brand_icon = QLabel()
         self.brand_icon.setObjectName("brandIcon")
         self.brand_icon.setFixedSize(66, 76)
-        if logo_path.exists():
-            renderer = QSvgRenderer(str(logo_path))
+        if self.logo_path.exists():
+            renderer = QSvgRenderer(str(self.logo_path))
             logo_pixmap = QPixmap(66, 76)
             logo_pixmap.fill(Qt.transparent)
             painter = QPainter(logo_pixmap)
