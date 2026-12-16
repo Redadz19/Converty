@@ -48,5 +48,31 @@ class ConversionWorkerTests(unittest.TestCase):
         self.assertIn("-dProcessColorModel=/DeviceCMYK", command)
 
 
+    def test_real_ghostscript_eps_to_pdf_conversion(self):
+        gs = main.locate_ghostscript()
+        if not gs:
+            self.skipTest("Ghostscript is not installed")
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        source = Path(temp.name) / "integration.eps"
+        target = Path(temp.name) / "integration.pdf"
+        source.write_text(
+            "%!PS-Adobe-3.0 EPSF-3.0\\n"
+            "%%BoundingBox: 0 0 100 100\\n"
+            "newpath 10 10 moveto 90 10 lineto 90 90 lineto 10 90 lineto closepath\\n"
+            "0.2 0.4 0.8 setrgbcolor fill\\n"
+            "showpage\\n",
+            encoding="ascii",
+        )
+        worker = main.ConversionWorker([(2, source, target)], gs, "Original", "EPS original size", "Preserve")
+        statuses = []
+        worker.file_status.connect(lambda row, state, detail: statuses.append((row, state, detail)))
+        worker.run()
+        self.assertTrue(target.exists(), statuses)
+        self.assertGreater(target.stat().st_size, 100)
+        self.assertTrue(target.read_bytes().startswith(b"%PDF-"))
+        self.assertEqual(statuses[-1][0:2], (2, "Completed"))
+
+
 if __name__ == "__main__":
     unittest.main()
