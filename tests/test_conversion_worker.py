@@ -57,11 +57,11 @@ class ConversionWorkerTests(unittest.TestCase):
         source = Path(temp.name) / "integration.eps"
         target = Path(temp.name) / "integration.pdf"
         source.write_text(
-            "%!PS-Adobe-3.0 EPSF-3.0\\n"
-            "%%BoundingBox: 0 0 100 100\\n"
-            "newpath 10 10 moveto 90 10 lineto 90 90 lineto 10 90 lineto closepath\\n"
-            "0.2 0.4 0.8 setrgbcolor fill\\n"
-            "showpage\\n",
+            "%!PS-Adobe-3.0 EPSF-3.0\n"
+            "%%BoundingBox: 0 0 100 100\n"
+            "newpath 10 10 moveto 90 10 lineto 90 90 lineto 10 90 lineto closepath\n"
+            "0.2 0.4 0.8 setrgbcolor fill\n"
+            "showpage\n",
             encoding="ascii",
         )
         worker = main.ConversionWorker([(2, source, target)], gs, "Original", "EPS original size", "Preserve")
